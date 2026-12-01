@@ -31,4 +31,4 @@ namespace cpp_utils {
                      std::function<bool(T)> const& isGoal);
 }  // namespace cpp_utils
 
-#include "_template_definitions/search.tpp"
+#include "_template_definitions/search.ipp"

@@ -58,4 +58,4 @@ namespace cpp_utils {
 
 }  // namespace cpp_utils
 
-#include "_template_definitions/array2d_builder.tpp"
+#include "_template_definitions/array2d_builder.ipp"

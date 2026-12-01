@@ -140,4 +140,4 @@ struct std::hash<cpp_utils::Coords2D<int64_t>> {
   }
 };
 
-#include "_template_definitions/coords2d.tpp"
+#include "_template_definitions/coords2d.ipp"
