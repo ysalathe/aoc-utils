@@ -26,11 +26,6 @@
 
 namespace cpp_utils {
 
-  // Signed coordantes are used to represent boundaries in iterators (e.g., -1 for before the first
-  // row)
-  using Array2DDim = int64_t;
-  using Array2DCoords = Coords2D<Array2DDim>;
-
   // Abstract base class for 2D arrays
   template <typename T>
   class Array2DBase {
@@ -41,42 +36,46 @@ namespace cpp_utils {
     using reference = T&;
     using const_reference = T const&;
 
-    Array2DBase(std::tuple<size_t, size_t> dimensions)
+    Array2DBase(std::tuple<Array2DDim, Array2DDim> dimensions)
         : num_rows_{std::get<0>(dimensions)}, num_columns_{std::get<1>(dimensions)} {}
 
     virtual ~Array2DBase() = default;
 
-    virtual reference operator()(size_t row, size_t col) = 0;
-    virtual const_reference operator()(size_t row, size_t col) const = 0;
+    virtual reference operator()(Array2DDim row, Array2DDim col) = 0;
+    virtual const_reference operator()(Array2DDim row, Array2DDim col) const = 0;
 
     virtual reference operator()(Array2DCoords coords) = 0;
     virtual const_reference operator()(Array2DCoords coords) const = 0;
 
-    size_t num_rows() const { return num_rows_; }
-    size_t num_columns() const { return num_columns_; }
+    auto num_rows() const { return num_rows_; }
+    auto num_columns() const { return num_columns_; }
 
-    std::tuple<size_t, size_t> dimensions() const { return {num_rows_, num_columns_}; }
+    std::tuple<Array2DDim, Array2DDim> dimensions() const { return {num_rows_, num_columns_}; }
 
-    bool is_valid_index(size_t row, size_t col) const {
+    bool is_valid_index(Array2DDim row, Array2DDim col) const {
       return row < num_rows_ && col < num_columns_;
     }
+
     bool is_valid_index(Array2DCoords coords) const {
       return is_valid_index(coords.row(), coords.col());
     }
 
     Array2DCoords upper_left_corner() const { return Array2DCoords{0, 0}; }
     Array2DCoords upper_right_corner() const {
-      return Array2DCoords{0, static_cast<Array2DDim>(num_columns_) - 1};
+      return Array2DCoords{0, num_columns_ - 1};
     }
     Array2DCoords lower_left_corner() const {
-      return Array2DCoords{static_cast<Array2DDim>(num_rows_) - 1, 0};
+      return Array2DCoords{num_rows_ - 1, 0};
     }
     Array2DCoords lower_right_corner() const {
-      return Array2DCoords{static_cast<Array2DDim>(num_rows_) - 1,
-                           static_cast<Array2DDim>(num_columns_) - 1};
+      return Array2DCoords{num_rows_ - 1, num_columns_ - 1};
     }
 
-    Array2DCoords step_coords_towards_direction(Array2DCoords coords,
+    Array2DCoordsSigned step_coords_towards_direction(Array2DCoordsSigned coords,
+                                                Direction direction,
+                                                bool flatten = false) const;
+
+    std::optional<Array2DCoords> step_coords_towards_direction(Array2DCoords coords,
                                                 Direction direction,
                                                 bool flatten = false) const;
 
@@ -90,10 +89,10 @@ namespace cpp_utils {
     ConstIterator end(Direction direction = default_direction) const;
 
     // Iterators for specific rows
-    Iterator begin_row(size_t rowIdx);
-    ConstIterator begin_row(size_t rowIdx) const;
-    Iterator end_row(size_t rowIdx);
-    ConstIterator end_row(size_t rowIdx) const;
+    Iterator begin_row(Array2DDim rowIdx);
+    ConstIterator begin_row(Array2DDim rowIdx) const;
+    Iterator end_row(Array2DDim rowIdx);
+    ConstIterator end_row(Array2DDim rowIdx) const;
 
     // Range functions
     using Range = Array2DRange<Array2DBase, T, false>;
@@ -106,20 +105,20 @@ namespace cpp_utils {
                           Direction direction = default_direction,
                           bool flatten = default_flatten) const;
 
-    Range row_range(size_t rowIdx, int startCol = 0);
-    ConstRange row_range(size_t rowIdx, int startCol = 0) const;
+    Range row_range(Array2DDim rowIdx, int startCol = 0);
+    ConstRange row_range(Array2DDim rowIdx, int startCol = 0) const;
 
    private:
     friend class Array2DRange<Array2DBase, T, false>;
     friend class Array2DRange<Array2DBase, T, true>;
 
     Array2DCoords flatten_begin_coords(Direction direction) const;
-    Array2DCoords flatten_end_coords(Direction direction) const;
+    Array2DCoordsSigned flatten_end_coords(Direction direction) const;
 
-    Array2DCoords end_coords(Array2DCoords start_coords, Direction direction) const;
+    Array2DCoordsSigned end_coords(Array2DCoords start_coords, Direction direction) const;
 
-    size_t num_rows_;
-    size_t num_columns_;
+    Array2DDim num_rows_;
+    Array2DDim num_columns_;
   };
 
   template <typename T>
@@ -128,7 +127,7 @@ namespace cpp_utils {
 
    public:
     // Constructors
-    Array2D(std::tuple<size_t, size_t> dimensions)
+    Array2D(std::tuple<Array2DDim, Array2DDim> dimensions)
         : base(dimensions),
           data_(std::get<0>(dimensions), std::vector<T>(std::get<1>(dimensions))) {}
 
@@ -138,11 +137,11 @@ namespace cpp_utils {
                          [this](auto const& row) { return row.size() == base::num_columns(); }));
     }
 
-    Array2D(std::tuple<size_t, size_t> dimensions, T const& value)
+    Array2D(std::tuple<Array2DDim, Array2DDim> dimensions, T const& value)
         : base(dimensions),
           data_(std::get<0>(dimensions), std::vector<T>(std::get<1>(dimensions), value)) {}
 
-    Array2D(std::tuple<size_t, size_t> dimensions,
+    Array2D(std::tuple<Array2DDim, Array2DDim> dimensions,
             std::span<const T> const& values,
             Direction direction = base::default_direction)
         : base(dimensions),
@@ -153,16 +152,18 @@ namespace cpp_utils {
                              [](auto const& value) { return value; });
     }
 
-    typename base::reference operator()(size_t row, size_t col) override {
+    typename base::reference operator()(Array2DDim row, Array2DDim col) override {
       return data_.at(row).at(col);
     }
-    typename base::const_reference operator()(size_t row, size_t col) const override {
+
+    typename base::const_reference operator()(Array2DDim row, Array2DDim col) const override {
       return data_.at(row).at(col);
     }
 
     typename base::reference operator()(Array2DCoords coords) override {
       return (*this)(coords.row(), coords.col());
     }
+
     typename base::const_reference operator()(Array2DCoords coords) const override {
       return (*this)(coords.row(), coords.col());
     }
@@ -177,10 +178,10 @@ namespace cpp_utils {
 
    public:
     // Constructors
-    SparseArray2D(size_t num_rows, size_t num_columns, T empty_element)
+    SparseArray2D(Array2DDim num_rows, Array2DDim num_columns, T empty_element)
         : base({num_rows, num_columns}), empty_element_(empty_element) {}
 
-    SparseArray2D(std::tuple<size_t, size_t> dimensions, T empty_element)
+    SparseArray2D(std::tuple<Array2DDim, Array2DDim> dimensions, T empty_element)
         : base(dimensions), empty_element_(empty_element) {}
 
     SparseArray2D(std::vector<std::vector<T>> data, T empty_element);
@@ -191,13 +192,15 @@ namespace cpp_utils {
                   T empty_element,
                   Direction direction = base::default_direction);
 
-    SparseArray2D(std::tuple<size_t, size_t> dimensions,
+    SparseArray2D(std::tuple<Array2DDim, Array2DDim> dimensions,
                   std::span<const T> const& values,
                   T empty_element,
                   Direction direction = base::default_direction);
 
-    typename base::reference operator()(size_t row, size_t col) override;
-    typename base::const_reference operator()(size_t row, size_t col) const override;
+    SparseArray2D(const Array2D<T>& arr, T empty_element);
+
+    typename base::reference operator()(Array2DDim row, Array2DDim col) override;
+    typename base::const_reference operator()(Array2DDim row, Array2DDim col) const override;
     typename base::reference operator()(Array2DCoords coords) override {
       return (*this)(coords.row(), coords.col());
     }
@@ -207,7 +210,7 @@ namespace cpp_utils {
 
     typename base::const_reference empty_element() const { return empty_element_; }
 
-    size_t size() const { return data_.size(); }
+    Array2DDim size() const { return data_.size(); }
 
     auto const& elements() const { return data_; }
 

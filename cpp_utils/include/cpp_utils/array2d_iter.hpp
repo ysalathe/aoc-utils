@@ -6,9 +6,20 @@
 #include "exceptions.hpp"
 
 #include <algorithm>
+#include <optional>
 #include <type_traits>
 
 namespace cpp_utils {
+
+  using Array2DDim = uint32_t;
+  using Array2DCoords = Coords2D<Array2DDim>;
+
+  // signed coordinates are used to detect negative overflow in the iterator
+  using Array2DDimSigned = int64_t;
+  using Array2DCoordsSigned = Coords2D<Array2DDimSigned>;
+
+  Array2DCoordsSigned to_signed_coords(Array2DCoords coords);
+  std::optional<Array2DCoords> from_signed_coords(Array2DCoordsSigned coords);
 
   struct Sentinel {};
 
@@ -29,20 +40,24 @@ namespace cpp_utils {
 
     // Signed coordantes are used to represent boundaries in iterators (e.g., -1 for before the
     // first row)
-    using Coords = Coords2D<int64_t>;
 
     // Default constructor
     Array2DIterator() = default;
 
     Array2DIterator(container_reference array,
-                    Coords starting_point,
+                    Array2DCoordsSigned starting_point,
                     Direction direction,
                     bool flatten)
-        : array_(&array), coords_(starting_point), direction(direction), flatten(flatten) {
-      if (flatten && (direction == Direction::NorthEast || direction == Direction::SouthWest ||
-                      direction == Direction::NorthWest || direction == Direction::SouthEast)) {
-        throw DiagonalFlattenNotImplemented();
-      }
+        : direction(direction), flatten(flatten), array_(&array), coords_(starting_point) {
+      diagonal_flatten_not_supported();
+    }
+
+    Array2DIterator(container_reference array,
+                    Array2DCoords starting_point,
+                    Direction direction,
+                    bool flatten)
+        : direction(direction), flatten(flatten), array_(&array), coords_(to_signed_coords(starting_point)) {
+      diagonal_flatten_not_supported();
     }
 
     Direction direction;
@@ -50,22 +65,28 @@ namespace cpp_utils {
 
     auto const& operator*() const {
       assert_not_null();
-      return (*array_)(coords_);
+      auto coords = from_signed_coords(coords_);
+      // TODO: throw if std::nullopt
+      return (*array_)(*coords);
     }
 
     reference operator*()
       requires(!IsConst)
     {
       assert_not_null();
-      return (*array_)(coords_);
+      auto coords = from_signed_coords(coords_);
+      // TODO: throw if std::nullopt
+      return (*array_)(*coords);
     }
 
     pointer operator->() const {
       assert_not_null();
-      return &(*array_)(coords_);
+      auto coords = from_signed_coords(coords_);
+      // TODO: throw if std::nullopt
+      return &(*array_)(*coords);
     }
 
-    auto coords() const { return coords_; }
+    auto coords() const { return from_signed_coords(coords_); }
 
     size_t num_neighbors(const T& value, bool diagonal) const {
       // Counts the number neighbors with a given value
@@ -84,12 +105,12 @@ namespace cpp_utils {
           {Direction::NorthEast, Direction::NorthWest, Direction::SouthEast, Direction::SouthWest});
 
       auto countFunction = [&](Direction dir) {
-        Coords neighborCoords =
+        Array2DCoordsSigned neighborArray2DCoords =
             array_->step_coords_towards_direction(coords_, dir, false /* never flatten */);
-        if (!array_->is_valid_index(neighborCoords)) {
+        if (!array_->is_valid_index(neighborArray2DCoords)) {
           return false;
         }
-        return (*array_)(neighborCoords) == value;
+        return (*array_)(neighborArray2DCoords) == value;
       };
 
       size_t count = std::ranges::count_if(straightDirections, countFunction);
@@ -151,7 +172,8 @@ namespace cpp_utils {
     bool operator==(Array2DIterator const& other) const { return coords_ == other.coords_; }
     bool operator==(Sentinel const&) const {
       assert_not_null();
-      return !array_->is_valid_index(coords_);
+      auto coords = from_signed_coords(coords_);
+      return !coords.has_value() || !array_->is_valid_index(*coords);
     }
 
    private:
@@ -161,8 +183,15 @@ namespace cpp_utils {
       }
     }
 
+    void diagonal_flatten_not_supported() const {
+      if (flatten && (direction == Direction::NorthEast || direction == Direction::SouthWest ||
+                      direction == Direction::NorthWest || direction == Direction::SouthEast)) {
+        throw DiagonalFlattenNotImplemented();
+      }
+    }
+
     container_pointer array_ = NULL;
-    Coords coords_;
+    Array2DCoordsSigned coords_;
   };
 
 }  // namespace cpp_utils

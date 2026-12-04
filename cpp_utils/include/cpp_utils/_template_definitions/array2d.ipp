@@ -13,14 +13,17 @@ namespace cpp_utils {
   Array2DBase<T>::Iterator Array2DBase<T>::begin(Direction direction) {
     return Iterator(*this, flatten_begin_coords(direction), direction, true);
   }
+
   template <typename T>
   Array2DBase<T>::ConstIterator Array2DBase<T>::begin(Direction direction) const {
     return ConstIterator(*this, flatten_begin_coords(direction), direction, true);
   }
+
   template <typename T>
   Array2DBase<T>::Iterator Array2DBase<T>::end(Direction direction) {
     return Iterator(*this, flatten_end_coords(direction), direction, true);
   }
+
   template <typename T>
   Array2DBase<T>::ConstIterator Array2DBase<T>::end(Direction direction) const {
     return ConstIterator(*this, flatten_end_coords(direction), direction, true);
@@ -28,7 +31,7 @@ namespace cpp_utils {
 
   // Iterators for specific rows
   template <typename T>
-  Array2DBase<T>::Iterator Array2DBase<T>::begin_row(size_t rowIdx) {
+  Array2DBase<T>::Iterator Array2DBase<T>::begin_row(Array2DDim rowIdx) {
     if (rowIdx >= num_rows_) {
       throw std::out_of_range("Row index out of range");
     }
@@ -36,7 +39,7 @@ namespace cpp_utils {
                     false);
   }
   template <typename T>
-  Array2DBase<T>::ConstIterator Array2DBase<T>::begin_row(size_t rowIdx) const {
+  Array2DBase<T>::ConstIterator Array2DBase<T>::begin_row(Array2DDim rowIdx) const {
     if (rowIdx >= num_rows_) {
       throw std::out_of_range("Row index out of range");
     }
@@ -44,7 +47,7 @@ namespace cpp_utils {
                          false);
   }
   template <typename T>
-  Array2DBase<T>::Iterator Array2DBase<T>::end_row(size_t rowIdx) {
+  Array2DBase<T>::Iterator Array2DBase<T>::end_row(Array2DDim rowIdx) {
     if (rowIdx >= num_rows_) {
       throw std::out_of_range("Row index out of range");
     }
@@ -52,7 +55,7 @@ namespace cpp_utils {
                     Direction::East, false);
   }
   template <typename T>
-  Array2DBase<T>::ConstIterator Array2DBase<T>::end_row(size_t rowIdx) const {
+  Array2DBase<T>::ConstIterator Array2DBase<T>::end_row(Array2DDim rowIdx) const {
     if (rowIdx >= num_rows_) {
       throw std::out_of_range("Row index out of range");
     }
@@ -76,14 +79,14 @@ namespace cpp_utils {
   }
 
   template <typename T>
-  Array2DBase<T>::Range Array2DBase<T>::row_range(size_t rowIdx, int startCol) {
+  Array2DBase<T>::Range Array2DBase<T>::row_range(Array2DDim rowIdx, int startCol) {
     return Range(*this,
                  Array2DCoords{static_cast<Array2DDim>(rowIdx), static_cast<Array2DDim>(startCol)},
                  Direction::East, false);
   }
 
   template <typename T>
-  Array2DBase<T>::ConstRange Array2DBase<T>::row_range(size_t rowIdx, int startCol) const {
+  Array2DBase<T>::ConstRange Array2DBase<T>::row_range(Array2DDim rowIdx, int startCol) const {
     return ConstRange(
         *this, Array2DCoords{static_cast<Array2DDim>(rowIdx), static_cast<Array2DDim>(startCol)},
         Direction::East, false);
@@ -106,30 +109,30 @@ namespace cpp_utils {
   }
 
   template <typename T>
-  Array2DCoords Array2DBase<T>::flatten_end_coords(Direction direction) const {
+  Array2DCoordsSigned Array2DBase<T>::flatten_end_coords(Direction direction) const {
     switch (direction) {
       case Direction::East:
-        return {static_cast<Array2DDim>(num_rows_), 0};
+        return {num_rows_, 0};
       case Direction::South:
-        return {0, static_cast<Array2DDim>(num_columns_)};
+        return {0, num_columns_};
       case Direction::West:
-        return {-1, static_cast<Array2DDim>(num_columns_) - 1};
+        return {-1, num_columns_ - 1};
       case Direction::North:
-        return {static_cast<Array2DDim>(num_rows_) - 1, -1};
+        return {num_rows_ - 1, -1};
       default:
         throw DiagonalFlattenNotImplemented();
     }
   }
 
   template <typename T>
-  Array2DCoords Array2DBase<T>::end_coords(Array2DCoords start_coords, Direction direction) const {
-    Array2DCoords result;
+  Array2DCoordsSigned Array2DBase<T>::end_coords(Array2DCoords start_coords, Direction direction) const {
+    Array2DCoordsSigned result;
     switch (direction) {
       case Direction::East:
-        result = {start_coords.row(), static_cast<Array2DDim>(num_columns_)};
+        result = {start_coords.row(), num_columns_};
         break;
       case Direction::South:
-        result = {static_cast<Array2DDim>(num_rows_), start_coords.col()};
+        result = {num_rows_, start_coords.col()};
         break;
       case Direction::West:
         result = {start_coords.row(), -1};
@@ -138,27 +141,27 @@ namespace cpp_utils {
         result = {-1, start_coords.col()};
         break;
       case Direction::SouthEast: {
-        int distance_to_right = num_columns_ - start_coords.col();
-        int distance_to_bottom = num_rows_ - start_coords.row();
-        int distance = std::min(distance_to_right, distance_to_bottom);
+        Array2DDimSigned distance_to_right = num_columns_ - start_coords.col();
+        Array2DDimSigned distance_to_bottom = num_rows_ - start_coords.row();
+        Array2DDimSigned distance = std::min(distance_to_right, distance_to_bottom);
         result = {start_coords.row() + distance, start_coords.col() + distance};
       } break;
       case Direction::SouthWest: {
-        int distance_to_left = start_coords.col() + 1;
-        int distance_to_bottom = num_rows_ - start_coords.row();
-        int distance = std::min(distance_to_left, distance_to_bottom);
+        Array2DDimSigned distance_to_left = start_coords.col() + 1;
+        Array2DDimSigned distance_to_bottom = num_rows_ - start_coords.row();
+        Array2DDimSigned distance = std::min(distance_to_left, distance_to_bottom);
         result = {start_coords.row() + distance, start_coords.col() - distance};
       } break;
       case Direction::NorthWest: {
-        int distance_to_left = start_coords.col() + 1;
-        int distance_to_top = start_coords.row() + 1;
-        int distance = std::min(distance_to_left, distance_to_top);
+        Array2DDimSigned distance_to_left = start_coords.col() + 1;
+        Array2DDimSigned distance_to_top = start_coords.row() + 1;
+        Array2DDimSigned distance = std::min(distance_to_left, distance_to_top);
         result = {start_coords.row() - distance, start_coords.col() - distance};
       } break;
       case Direction::NorthEast: {
-        int distance_to_right = num_columns_ - start_coords.col();
-        int distance_to_top = start_coords.row() + 1;
-        int distance = std::min(distance_to_right, distance_to_top);
+        Array2DDimSigned distance_to_right = num_columns_ - start_coords.col();
+        Array2DDimSigned distance_to_top = start_coords.row() + 1;
+        Array2DDimSigned distance = std::min(distance_to_right, distance_to_top);
         result = {start_coords.row() - distance, start_coords.col() + distance};
       } break;
     }
@@ -166,10 +169,10 @@ namespace cpp_utils {
   }
 
   template <typename T>
-  Array2DCoords Array2DBase<T>::step_coords_towards_direction(Array2DCoords coords,
+  Array2DCoordsSigned Array2DBase<T>::step_coords_towards_direction(Array2DCoordsSigned coords,
                                                               Direction direction,
                                                               bool flatten) const {
-    Array2DCoords result = coords.step_towards_direction(direction);
+    auto result = coords.step_towards_direction(direction);
 
     if (flatten) {
       switch (direction) {
@@ -208,12 +211,23 @@ namespace cpp_utils {
   }
 
   template <typename T>
+  std::optional<Array2DCoords> Array2DBase<T>::step_coords_towards_direction(Array2DCoords coords,
+                                                              Direction direction,
+                                                              bool flatten) const {
+    auto signed_coords = to_signed_coords(coords);
+    auto result = step_coords_towards_direction(signed_coords, direction, flatten);
+    return from_signed_coords(result);
+  }
+
+  template <typename T>
   SparseArray2D<T>::SparseArray2D(std::vector<std::vector<T>> data, T empty_element)
       : base({data.size(), data.at(0).size()}), empty_element_(empty_element) {
     for (auto const [row, row_data] : std::views::enumerate(data)) {
       for (auto const [col, value] : std::views::enumerate(row_data)) {
         if (value != empty_element) {
-          data_[Array2DCoords{static_cast<Array2DDim>(row), Array2DDim(col)}] = value;
+          auto coord = Array2DCoords{static_cast<Array2DDim>(row),
+                                     static_cast<Array2DDim>(col)};
+          data_[coord] = value;
         }
       }
     }
@@ -234,7 +248,7 @@ namespace cpp_utils {
   }
 
   template <typename T>
-  SparseArray2D<T>::SparseArray2D(std::tuple<size_t, size_t> dimensions,
+  SparseArray2D<T>::SparseArray2D(std::tuple<Array2DDim, Array2DDim> dimensions,
                                   std::span<const T> const& values,
                                   T empty_element,
                                   Direction direction)
@@ -247,9 +261,25 @@ namespace cpp_utils {
   }
 
   template <typename T>
-  typename Array2DBase<T>::reference SparseArray2D<T>::operator()(size_t row, size_t col) {
+  SparseArray2D<T>::SparseArray2D(const Array2D<T>& arr, T empty_element)
+      : base(arr), empty_element_(empty_element) {
+
+    for (Array2DDim row = 0; row < base::num_rows(); row++) {
+      for (Array2DDim col = 0; col < base::num_columns(); col++) {
+        const T& value = arr(row, col);
+        if (value != empty_element) {
+          data_[Coords2D<Array2DDim>{row, col}] = value;
+        }
+      }
+    }
+    // make sure the array is cleaned up
     cleanup();
-    auto coords = Array2DCoords{static_cast<Array2DDim>(row), Array2DDim(col)};
+  }
+
+  template <typename T>
+  typename Array2DBase<T>::reference SparseArray2D<T>::operator()(Array2DDim row, Array2DDim col) {
+    cleanup();
+    auto coords = Array2DCoords{row, Array2DDim(col)};
     auto [_, inserted] = data_.emplace(coords, empty_element_);
     if (inserted) {
       cleanup_coords_ = coords;
@@ -258,9 +288,9 @@ namespace cpp_utils {
   }
 
   template <typename T>
-  typename Array2DBase<T>::const_reference SparseArray2D<T>::operator()(size_t row,
-                                                                        size_t col) const {
-    auto coords = Array2DCoords{static_cast<Array2DDim>(row), Array2DDim(col)};
+  typename Array2DBase<T>::const_reference SparseArray2D<T>::operator()(Array2DDim row,
+                                                                        Array2DDim col) const {
+    auto coords = Array2DCoords{row, Array2DDim(col)};
     if (!data_.contains(coords)) {
       return empty_element_;
     }
@@ -333,11 +363,11 @@ namespace cpp_utils {
     auto row = coords.row() + 1;
     auto column = coords.col();
     while (base::is_valid_index(row, column) &&
-           is_empty(Array2DCoords{static_cast<Array2DDim>(row), Array2DDim(column)})) {
+           is_empty(Array2DCoords{row, Array2DDim(column)})) {
       row++;
     }
     if (base::is_valid_index(row, column)) {
-      return Array2DCoords{static_cast<Array2DDim>(row), Array2DDim(column)};
+      return Array2DCoords{row, Array2DDim(column)};
     }
     return std::nullopt;
   }
@@ -348,11 +378,11 @@ namespace cpp_utils {
     auto row = coords.row() - 1;
     auto column = coords.col();
     while (base::is_valid_index(row, column) &&
-           is_empty(Array2DCoords{static_cast<Array2DDim>(row), Array2DDim(column)})) {
+           is_empty(Array2DCoords{row, Array2DDim(column)})) {
       row--;
     }
     if (base::is_valid_index(row, column)) {
-      return Array2DCoords{static_cast<Array2DDim>(row), Array2DDim(column)};
+      return Array2DCoords{row, Array2DDim(column)};
     }
     return std::nullopt;
   }

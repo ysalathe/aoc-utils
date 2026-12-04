@@ -12,6 +12,7 @@ target_include_directories(${PROJECT_NAME} INTERFACE include)
 target_sources(${PROJECT_NAME}
 PUBLIC
 src/array2d_builder.cpp
+src/array2d_iter.cpp
 src/coords2d.cpp
 src/input.cpp)
 
