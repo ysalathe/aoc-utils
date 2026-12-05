@@ -20,7 +20,7 @@ namespace {
   }
 
   // TODO: update test parameters
-  INSTANTIATE_TEST_SUITE_P(AocExamples, ExamplesPart1,
+  INSTANTIATE_TEST_SUITE_P(Aoc2026DayDd, ExamplesPart1,
     testing::Values(
       std::make_pair((
         "#...#\n"
@@ -51,7 +51,7 @@ namespace {
     EXPECT_EQ(result, example.second);
   }
 
-  INSTANTIATE_TEST_SUITE_P(AocExamples, ExamplesPart2,
+  INSTANTIATE_TEST_SUITE_P(Aoc2026DayDd, ExamplesPart2,
     testing::Values(
       std::make_pair((
           "#..#..#\n"
