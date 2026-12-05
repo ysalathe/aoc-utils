@@ -18,7 +18,7 @@ namespace aoc_yyyy {
   }
 
 
-  std::vector<DayDd::T> DayDd::readData(std::istream& input) const {
+  std::vector<DayDd::T> DayDd::readData(std::istream& input) {
     std::vector<T> data;
 
     return data;

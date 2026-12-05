@@ -18,7 +18,7 @@ namespace aoc_yyyy {
    private:
     std::vector<T> inputData_;
 
-    std::vector<T> readData(std::istream& input) const;
+    static std::vector<T> readData(std::istream& input);
   };
 
 }  // namespace aoc_yyyy
