@@ -22,8 +22,8 @@ int main() {
     const auto part1_result = day.solvePartOne();
     fmt::print("Part 1: {}\n", part1_result);
 
-//    const auto part2_result = day.solvePartTwo();
-//    fmt::print("Part 2: {}\n", part2_result);
+    const auto part2_result = day.solvePartTwo();
+    fmt::print("Part 2: {}\n", part2_result);
 
   } catch (const std::exception& e) {
     fmt::print(stderr, "Error: {}\n", e.what());
