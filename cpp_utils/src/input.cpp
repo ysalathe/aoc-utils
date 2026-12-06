@@ -44,6 +44,28 @@ namespace cpp_utils {
     return splitString(str, std::string(1, delimiter));
   }
 
+  std::pair<std::string_view, std::string_view> splitStringOnce(std::string_view const& str, char delimiter) {
+    const auto n = str.find(delimiter);
+
+    if (n == str.npos) {
+      return std::make_pair(str, std::string_view{});
+    }
+
+    return std::make_pair(str.substr(0, n), str.substr(n + 1, str.size() - n - 1));
+  }
+
+  std::pair<std::string_view, std::string_view> splitStringOnce(std::string_view const& str,
+                                                                std::string_view const& delimiter) {
+    const auto n = str.find(delimiter);
+    const auto del_len = delimiter.size();
+
+    if (n == str.npos) {
+      return std::make_pair(str, std::string_view{});
+    }
+
+    return std::make_pair(str.substr(0, n), str.substr(n + del_len, str.size() - n - del_len));
+  }
+
   std::string_view ltrim(std::string_view sv) {
     // Trim whitespaces from start of sv
     auto it =

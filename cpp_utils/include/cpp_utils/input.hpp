@@ -20,6 +20,11 @@ namespace cpp_utils {
 
   std::vector<std::string_view> splitString(std::string_view const& str, char delimiter);
 
+  std::pair<std::string_view, std::string_view> splitStringOnce(std::string_view const& str, char delimiter);
+
+  std::pair<std::string_view, std::string_view> splitStringOnce(std::string_view const& str,
+                                                                std::string_view const& delimiter);
+
   std::string_view ltrim(std::string_view sv);
 
   std::string_view rtrim(std::string_view sv);
