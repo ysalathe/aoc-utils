@@ -43,9 +43,21 @@ namespace cpp_utils {
       return Coords2D{(*this)[0] - other[0], (*this)[1] - other[1]};
     }
 
+    Coords2D operator-=(Coords2D const& other) {
+      (*this)[0] -= other[0];
+      (*this)[1] -= other[1];
+      return *this;
+    }
+
     // addition
     Coords2D operator+(Coords2D const& other) const {
       return Coords2D{(*this)[0] + other[0], (*this)[1] + other[1]};
+    }
+
+    Coords2D operator+=(Coords2D const& other) {
+      (*this)[0] += other[0];
+      (*this)[1] += other[1];
+      return *this;
     }
 
     // multiplication with scalar
@@ -68,6 +80,12 @@ namespace cpp_utils {
       }
     };
   };
+
+  // multiplicaion with scalar from the left
+  template <typename T>
+  Coords2D<T> operator*(T scalar, Coords2D<T> rhs) {
+    return rhs * scalar;
+  }
 
   template <typename T>
   struct Coords2DHash {
