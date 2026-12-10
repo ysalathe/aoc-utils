@@ -1,7 +1,10 @@
 #pragma once
 
+#include <cpp_utils/array2d.hpp>
+
 #include <functional>
 #include <limits>
+#include <vector>
 
 namespace cpp_utils {
 
@@ -19,4 +22,12 @@ namespace cpp_utils {
     seed ^= hasher(v) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
   }
 
+  template <typename T, typename CoefT>
+  size_t gauss(Array2DBase<CoefT>& m, std::vector<T>& b);
+
+  template <typename T, typename CoefT>
+  std::vector<T> gaussBacksubst(const Array2DBase<CoefT>& mat, const std::vector<T>& b);
+
 }  // namespace cpp_utils
+
+#include "_template_definitions/math.ipp"
