@@ -75,8 +75,12 @@ namespace cpp_utils {
     while (rowIdx-- != 0) {
       // find first non-zero column
       uint32_t colIdx = 0;
-      while (mat(rowIdx, colIdx) == 0) {
+      while (colIdx < n && mat(rowIdx, colIdx) == 0) {
         colIdx++;
+      }
+      if (colIdx == n) {
+        // the row is empty, go one row higher
+        continue;
       }
       std::optional<T> rhs = b.at(rowIdx);
       for (size_t j = colIdx + 1; j < n; j++) {
