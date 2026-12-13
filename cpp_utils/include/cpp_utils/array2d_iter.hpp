@@ -6,6 +6,7 @@
 #include "exceptions.hpp"
 
 #include <algorithm>
+#include <functional>
 #include <optional>
 #include <type_traits>
 
@@ -35,6 +36,8 @@ namespace cpp_utils {
     using reference = typename std::conditional_t<IsConst,
                                                   typename std::vector<T>::const_reference,
                                                   typename std::vector<T>::reference>;
+    using optional_reference =
+        std::optional<std::reference_wrapper<std::remove_reference_t<reference>>>;
     using container_reference = typename std::conditional_t<IsConst, C const&, C&>;
     using container_pointer = typename std::conditional_t<IsConst, C const*, C*>;
 
@@ -87,6 +90,30 @@ namespace cpp_utils {
     }
 
     auto coords() const { return from_signed_coords(coords_); }
+
+    optional_reference neighbor(Direction dir) const {
+      auto c = array_->step_coords_towards_direction(coords_, dir);
+      if (!array_->is_valid_index(c)) {
+        return std::nullopt;
+      }
+      return std::ref((*array_)(c));
+    }
+
+    optional_reference north() const {
+      return neighbor(Direction::North);
+    }
+
+    optional_reference south() const {
+      return neighbor(Direction::South);
+    }
+
+    optional_reference east() const {
+      return neighbor(Direction::East);
+    }
+
+    optional_reference west() const {
+      return neighbor(Direction::West);
+    }
 
     size_t num_neighbors(const T& value, bool diagonal) const {
       // Counts the number neighbors with a given value

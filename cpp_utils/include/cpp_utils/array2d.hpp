@@ -44,8 +44,28 @@ namespace cpp_utils {
     virtual reference operator()(Array2DDim row, Array2DDim col) = 0;
     virtual const_reference operator()(Array2DDim row, Array2DDim col) const = 0;
 
-    virtual reference operator()(Array2DCoords coords) = 0;
-    virtual const_reference operator()(Array2DCoords coords) const = 0;
+    reference operator()(Array2DCoords coords) {
+      return (*this)(coords.row(), coords.col());
+    }
+
+    const_reference operator()(Array2DCoords coords) const {
+      return (*this)(coords.row(), coords.col());
+    }
+
+    reference operator()(Array2DCoordsSigned coords) {
+      if (!this->is_valid_index(coords)) {
+        throw std::out_of_range(fmt::format("coords {} are not valid", coords));
+      }
+      return (*this)(coords.row(), coords.col());
+    }
+
+    const_reference operator()(Array2DCoordsSigned coords) const {
+      if (!this->is_valid_index(coords)) {
+        throw std::out_of_range(fmt::format("coords {} are not valid", coords));
+      }
+      return (*this)(coords.row(), coords.col());
+    }
+
 
     auto num_rows() const { return num_rows_; }
     auto num_columns() const { return num_columns_; }
@@ -57,6 +77,13 @@ namespace cpp_utils {
     }
 
     bool is_valid_index(Array2DCoords coords) const {
+      return is_valid_index(coords.row(), coords.col());
+    }
+
+    bool is_valid_index(Array2DCoordsSigned coords) const {
+      if (coords.row() < 0 || coords.col() < 0) {
+        return false;
+      }
       return is_valid_index(coords.row(), coords.col());
     }
 
@@ -85,6 +112,7 @@ namespace cpp_utils {
     // Iterator functions that flatten the array
     Iterator begin(Direction direction = default_direction);
     ConstIterator begin(Direction direction = default_direction) const;
+
     Iterator end(Direction direction = default_direction);
     ConstIterator end(Direction direction = default_direction) const;
 
@@ -160,14 +188,6 @@ namespace cpp_utils {
       return data_.at(row).at(col);
     }
 
-    typename base::reference operator()(Array2DCoords coords) override {
-      return (*this)(coords.row(), coords.col());
-    }
-
-    typename base::const_reference operator()(Array2DCoords coords) const override {
-      return (*this)(coords.row(), coords.col());
-    }
-
    private:
     std::vector<std::vector<T>> data_;
   };
@@ -201,12 +221,6 @@ namespace cpp_utils {
 
     typename base::reference operator()(Array2DDim row, Array2DDim col) override;
     typename base::const_reference operator()(Array2DDim row, Array2DDim col) const override;
-    typename base::reference operator()(Array2DCoords coords) override {
-      return (*this)(coords.row(), coords.col());
-    }
-    typename base::const_reference operator()(Array2DCoords coords) const override {
-      return (*this)(coords.row(), coords.col());
-    }
 
     typename base::const_reference empty_element() const { return empty_element_; }
 
