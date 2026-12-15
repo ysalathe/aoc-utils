@@ -11,7 +11,7 @@ namespace cpp_utils {
       T>
   depthFirstSearch(T start,
                    std::function<std::vector<T>(T)> const& visitAndGetSuccessors,
-                   std::function<bool(T)> const& isGoal) {
+                   std::function<bool(const T&)> const& isGoal) {
     std::vector<T> stack = {start};
     std::conditional_t<
         FindAll, std::conditional_t<FindAllDistinct, std::unordered_set<T, Hash>, std::vector<T>>,
@@ -48,7 +48,7 @@ namespace cpp_utils {
       T>
   breadthFirstSearch(T start,
                      std::function<std::vector<T>(T)> const& visitAndGetSuccessors,
-                     std::function<bool(T)> const& isGoal) {
+                     std::function<bool(const T&)> const& isGoal) {
     std::vector<T> queue = {start};
     std::conditional_t<
         FindAll, std::conditional_t<FindAllDistinct, std::unordered_set<T, Hash>, std::vector<T>>,

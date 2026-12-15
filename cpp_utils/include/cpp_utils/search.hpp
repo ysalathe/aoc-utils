@@ -16,7 +16,7 @@ namespace cpp_utils {
       T>
   depthFirstSearch(T start,
                    std::function<std::vector<T>(T)> const& visitAndGetSuccessors,
-                   std::function<bool(T)> const& isGoal);
+                   std::function<bool(const T&)> const& isGoal);
 
   template <typename T,
             bool FindAll = false,
@@ -28,7 +28,7 @@ namespace cpp_utils {
       T>
   breadthFirstSearch(T start,
                      std::function<std::vector<T>(T)> const& visitAndGetSuccessors,
-                     std::function<bool(T)> const& isGoal);
+                     std::function<bool(const T&)> const& isGoal);
 }  // namespace cpp_utils
 
 #include "_template_definitions/search.ipp"
