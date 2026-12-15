@@ -66,7 +66,6 @@ namespace cpp_utils {
       return (*this)(coords.row(), coords.col());
     }
 
-
     auto num_rows() const { return num_rows_; }
     auto num_columns() const { return num_columns_; }
 
@@ -180,6 +179,8 @@ namespace cpp_utils {
                              [](auto const& value) { return value; });
     }
 
+    using base::operator();
+
     typename base::reference operator()(Array2DDim row, Array2DDim col) override {
       return data_.at(row).at(col);
     }
@@ -219,6 +220,7 @@ namespace cpp_utils {
 
     SparseArray2D(const Array2D<T>& arr, T empty_element);
 
+    using base::operator();
     typename base::reference operator()(Array2DDim row, Array2DDim col) override;
     typename base::const_reference operator()(Array2DDim row, Array2DDim col) const override;
 
