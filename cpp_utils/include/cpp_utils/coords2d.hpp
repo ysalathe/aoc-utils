@@ -33,6 +33,22 @@ namespace cpp_utils {
 
     Coords2D step_towards_direction(Direction direction) const;
 
+    Coords2D north() const {
+      return step_towards_direction(Direction::North);
+    }
+
+    Coords2D south() const {
+      return step_towards_direction(Direction::South);
+    }
+
+    Coords2D east() const {
+      return step_towards_direction(Direction::East);
+    }
+
+    Coords2D west() const {
+      return step_towards_direction(Direction::West);
+    }
+
     // equality
     bool operator==(Coords2D const& other) const {
       return (*this)[0] == other[0] && (*this)[1] == other[1];
