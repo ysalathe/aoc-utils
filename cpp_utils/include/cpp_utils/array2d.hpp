@@ -33,8 +33,8 @@ namespace cpp_utils {
     static constexpr Direction default_direction = Direction::East;
     static constexpr bool default_flatten = false;
 
-    using reference = T&;
-    using const_reference = T const&;
+    using reference = std::vector<T>::reference;
+    using const_reference = std::vector<T>::const_reference;
 
     Array2DBase(std::tuple<Array2DDim, Array2DDim> dimensions)
         : num_rows_{std::get<0>(dimensions)}, num_columns_{std::get<1>(dimensions)} {}
